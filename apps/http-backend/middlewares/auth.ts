@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from "express";
-import jwt, { JwtPayload } from 'jsonwebtoken'
+import jwt, { JwtPayload } from "jsonwebtoken";
 const JWT_SECRET = process.env.JWT_SECRET || "";
 
 declare global {
@@ -10,12 +10,26 @@ declare global {
   }
 }
 
-export function authMiddleware(req:Request,res:Response,next:NextFunction){
-    const token = req.headers["authorization"];
-    if(!token){
-        return res.status(403).json({message:"unauthorized user"});
-    }
-    const decoded = jwt.verify(token,JWT_SECRET)
-    req.userId = (decoded as JwtPayload).userId ;
-    next()
+export function authMiddleware(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader) {
+    return res.status(403).json({ message: "Unauthorized user" });
+  }
+
+  const token = authHeader.split(" ")[1];
+  if (!token) {
+    return res.status(403).json({ message: "unauthorized user" });
+  }
+  const decoded = jwt.verify(token, JWT_SECRET);
+  if (decoded) {
+    req.userId = (decoded as JwtPayload).userId;
+    next();
+  }else{
+    return res.status(403).json({message:"unauthorized"});
+  }
 }

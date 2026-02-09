@@ -27,6 +27,8 @@ userRouter.post('/signin',(req,res)=>{
 });
 
 userRouter.post('/create-room',authMiddleware,(req,res)=>{
+    const userId =req.userId;
+    console.log(userId);
     return res.status(201).json({message:"room created"});
 })
 
