@@ -102,7 +102,16 @@ userRouter.get('/chats/:roomId',async (req,res)=>{
     take:50
   });
   res.json({messages});
+})
 
+userRouter.get('/room/:slug',async (req,res)=>{
+  const slug = req.params.slug;
+  const room = await prisma.room.findFirst({
+    where:{
+      slug
+    },
+  });
+  res.json({room});
 })
 
 export default userRouter;
