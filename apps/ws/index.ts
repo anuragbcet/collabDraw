@@ -26,9 +26,9 @@ function checkUser(token: string): string | null {
     return (decoded as JwtPayload).userId;
   } catch (error) {
     return null;
-  } 
+  }
 }
-
+// one thing we can change is iteration logic where we are iterating over all the users one by one
 wss.on("connection", (ws, request) => {
   const url = request.url;
   if (!url) {
@@ -46,7 +46,7 @@ wss.on("connection", (ws, request) => {
     rooms: [],
     ws,
   });
-  ws.on("message",async function message(data) {
+  ws.on("message", async function message(data) {
     if (typeof data !== "string") {
       return;
     }
@@ -67,14 +67,14 @@ wss.on("connection", (ws, request) => {
     if (parsedData.type === "chat") {
       const roomId = parsedData.roomId;
       const message = parsedData.message;
-
+      //here we can use queues to add data to database
       await prisma.chat.create({
         data: {
           userId,
           message,
-          roomId
-        }
-      })
+          roomId,
+        },
+      });
 
       users.forEach((user) => {
         if (user.rooms.includes(roomId)) {
