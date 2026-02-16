@@ -90,4 +90,19 @@ userRouter.post("/room", authMiddleware, async (req, res) => {
   }
 });
 
+userRouter.get('/chats/:roomId',async (req,res)=>{
+  const roomId = Number(req.params.roomId);
+  const messages = await prisma.chat.findMany({
+    where:{
+      roomId:roomId
+    },
+    orderBy:{
+      id:'desc'
+    },
+    take:50
+  });
+  res.json({messages});
+
+})
+
 export default userRouter;
